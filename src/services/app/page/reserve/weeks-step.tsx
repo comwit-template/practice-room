@@ -15,7 +15,7 @@ export function Board({ draft }: { draft: Draft }) {
   return (
     <FloorBoard>
       <div className={cn(container, 'pt-5 pb-3 max-md:px-3 md:pt-8 md:pb-6')}>
-        <h1 className={cn(pageTitle, 'max-md:px-2 max-md:text-[1.375rem]')}>매주 {WEEKDAYS[weekday]}요일 {start === null ? '' : `${clock(start)} – ${clock(start + minutes)}`}</h1>
+        <h1 className={cn(pageTitle, 'max-md:px-2 max-md:text-[1.375rem]')}>{start === null ? '매주 같은 시간' : `매주 ${WEEKDAYS[weekday]}요일 ${clock(start)} – ${clock(start + minutes)}`}</h1>
         <p className="mt-1 text-label opacity-85 max-md:px-2 md:text-body">{room.name}, {lengthLabel(minutes)}</p>
         <FloorMarks
           marks={spots && base ? spotMarks(spots, base) : null}

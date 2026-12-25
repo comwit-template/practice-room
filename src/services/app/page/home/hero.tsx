@@ -27,7 +27,7 @@ export function Hero({ studio, rooms }: Pick<StudioView, 'studio' | 'rooms'>) {
   const { image, mobileImage } = studio.hero
   return (
     <>
-      <section className="relative h-[max(27rem,125vw)] overflow-hidden bg-floor text-tape md:h-[max(36.5rem,min(calc(100svh-7.25rem),60vw))]">
+      <section className="relative h-[max(27rem,125vw)] overflow-hidden bg-floor text-tape md:h-[max(calc(22rem+18vw),min(calc(100svh-10.5rem),60vw))] min-[88rem]:h-[max(calc(22rem+18vw),min(calc(100svh-7.25rem),60vw))]">
         <picture>
           <source media="(min-width: 768px)" srcSet={image.url} width={image.width} height={image.height} />
           <img src={mobileImage.url} width={mobileImage.width} height={mobileImage.height} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
