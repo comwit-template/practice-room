@@ -2,18 +2,55 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 원스모어 테마. 자두색 무용 바닥, 흰 천 테이프, 연습복의 옅은 분홍 세 가지로만 짠다.
+   아래 값을 바꾸면 사이트와 관리자 전체가 바뀐다. 전역 요소 규칙은 @layer base 안에 둔다. */
+:root {
+  --canvas: #faf6f3;
+  --canvas-raised: #ffffff;
+  --canvas-overlay: #ffffff;
+  --surface-subtle: #f4ebe8;
+  --fill: #ecdfdc;
+  --fill-strong: #e2cfcd;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  --ink: #2b101d;
+  --ink-soft: #573c48;
+  --ink-muted: #775c67;
+  --ink-subtle: #9c838d;
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+  --line: #e6d9d6;
+  --line-strong: #c8b1b3;
+
+  --brand: #56213b; /* 자두색 바닥 */
+  --brand-strong: #6e2e4d;
+  --brand-ink: #56213b;
+  --brand-surface: #f5dfdd;
+
+  /* 첫 화면과 예약의 바닥 */
+  --floor: #4d1d35;
+  --tape: #f8f3ea; /* 흰 천 테이프 */
+  --blush: #f1cbc9; /* 연습복. 바꾼 주의 테이프 */
+
+  --display-font: var(--font-sans);
+  --text-scale: 1.04;
+  --radius: 3px;
+  --card-radius: 3px;
+  --pill-radius: 3px;
+}
+
+@theme inline {
+  /* 바닥에 찍은 글자. 로고, 방 이름, 숫자에 쓰는 가장 넓고 굵은 산세리프. 한글은 프리텐다드로 넘어간다. */
+  --font-wide: "Anybody Variable", var(--font-sans);
+  --color-floor: var(--floor);
+  --color-tape: var(--tape);
+  --color-blush: var(--blush);
+}
 
 @layer base {
+  /* 한글이 낱말 가운데에서 끊기지 않게 한다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or
      not the page scrolls. Dialog scroll locks (react-remove-scroll) add a margin equal to
      the scrollbar width; the gutter already holds that space, so cancel the margin.
@@ -23,5 +60,83 @@
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .wide {
+    font-family: var(--font-wide);
+    font-stretch: 150%;
+    font-weight: 850;
+  }
+  /* 바닥에 찍은 이름. 발에 쓸린 자국이 글자에도 이어진다. */
+  .print {
+    color: transparent;
+    background: var(--tape) url("/marks/print.webp") center / cover;
+    background-clip: text;
+  }
+  /* 예약 앞뒤로 비워 두는 시간. 가는 빗금 */
+  .hatch {
+    background: repeating-linear-gradient(135deg, var(--line-strong) 0 1px, transparent 1px 5px);
+  }
+  /* 자리 표시를 한 장씩 붙인다. 순서는 --i 로 준다. */
+  .stick {
+    animation: stick 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  /* 첫 화면의 사람. 왼쪽 자리에서 미끄러져 와 제자리에 선다. */
+  .arrive {
+    animation: arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(0.25s + var(--i, 0) * 0.28s);
+  }
+  .rise {
+    animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise,
+    .arrive,
+    .stick {
+      animation-duration: 1ms;
+      animation-delay: 0ms;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes stick {
+  from {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes arrive {
+  from {
+    margin-left: -9%;
+    opacity: 0;
+  }
+  to {
+    margin-left: 0;
+    opacity: 1;
   }
 }

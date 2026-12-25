@@ -12,6 +12,82 @@ You help non-developer users build a Comwit project through voice/chat.
 
 ---
 
+## Current state: sample rehearsal studio, database not connected
+
+- The tables, migrations and admin are ready. **The database and storage are not
+  connected yet**, and every room, price, discount, phone number and booking on screen is a
+  sample. Photos are AI-made (`docs/images.md`).
+- `src/lib/site-mode.ts` decides. Unless `NEXT_PUBLIC_SITE_MODE=live`,
+  `src/services/app/state/source.ts` reads `src/lib/sample-studio`, booking requests stay in
+  the guest's browser, and the admin shows only how to open it.
+- Until then, change content in `src/lib/sample-studio/items.ts` and photos in `public/studio/`.
+  The shape and limits of all content live in `src/lib/studio/schema.ts`.
+- **Tell a new owner where they are.** When a conversation starts without a clear task, or
+  after the first request is done, say once in two short sentences that the site is
+  running on samples with no database or photo storage yet, and give this message to
+  copy and fill in:
+
+  > 이 사이트를 우리 연습실에 맞게 바꿔 줘.
+  >
+  > 연습실 이름:
+  > 방마다 크기와 정원, 바닥 종류:
+  > 시간당 요금과 최소 시간:
+  > 여러 주 예약할 때 할인과 결제 방법:
+  > 영업시간과 쉬는 날:
+  > 신발과 소리 기준, 취소 기준:
+  > 전화번호와 주소:
+  > 원하는 색이나 분위기:
+  >
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 방을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 예약을 받게 바꿔서 배포해 줘.
+
+  Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SITE_MODE=live`.
+- That message, filled in or not, means the whole `open-studio` skill: check what was given,
+  ask for the blanks once, fit the site to the studio, connect both resources, copy it with
+  `pnpm seed:studio`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to take real bookings or edit rooms and
+  prices in the admin mean the same skill from its connect step, with the sample as it is.
+
+### Booking rules to keep
+
+- Days are Korean calendar strings (`'2026-12-24'`) and times are minutes from midnight
+  (`630` is 10:30). Use `src/lib/booking/day.ts` and `time.ts`; never build one from a local
+  `Date`, and never use a native date or time input.
+- `src/lib/booking/time-rules.ts` decides open hours, closed days, length, notice and the gap
+  (`before`, `after`) around a booking, for the screen, the sample and the server alike.
+- **`src/lib/studio/series.ts` is the only place that lays out the eight weeks.** `planSeries()`
+  puts them on the eight marks, `swapsFor()` offers other times and rooms for one week,
+  `fillTaken()` swaps every taken week at once. The first screen and `/reserve` both go through
+  `usePlan()`; do not compute a free or taken week in a screen.
+- Every week keeps its own room and start time. Length and people are shared by all weeks.
+- **`src/lib/studio/price.ts` is the only place that adds up a price**, and `checkBooking()` in
+  `check.ts` the only check before saving, used by the sample and the server. The request is
+  refused when its total differs from what the guest saw. The discount is taken off each week
+  and stored in that week's `lines` and `total`, so cancelling one week or changing prices later
+  never touches the others.
+- One request is one row in `bookings` per week, all with the same `code`. All rows and their
+  `resource_slots` (one row per 10 minutes) are saved in one batch; the primary key
+  (resource, slot) stops double booking, and one taken week rolls back every week. Never check
+  first and insert later, and never write one without the other. Cancelling removes the slots
+  of that week only.
+- A booking ends before midnight. Bookings across midnight are not supported.
+- A guest cancels a week that has not started, requested or confirmed. Money is never returned
+  automatically: the owner sees it in 관리자 → 예약 and pays back by the refund terms.
+- The tables are not studio-only: a resource is a room, a person or a seat, and `unit`
+  is `night` or `time`. Studio-only content belongs in `resources.content` or `site_settings`.
+- Public calendar responses never contain a name or a block reason. Guests read a booking only
+  with its code and phone number. Only `requireAdmin()` APIs read the rest.
+
+### Floor and marks
+
+- `FloorMarks` draws one mark per week: white tape is free, blush tape is a week the guest
+  changed, and a faint trace is a taken, closed or left-out week. Reuse it for anything about
+  weeks. The tape and the dancer on the first screen are in `public/marks/`.
+- The floor photo is taken straight down from the ceiling with nothing on it: 16:9 for wide
+  screens and 4:5 for phones.
+- Never invent team counts, reviews, past clients or measurements. Leave the place to fill in.
+
+---
+
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.
@@ -24,14 +100,14 @@ You help non-developer users build a Comwit project through voice/chat.
    the API boundary, keeping the real state/query/action flow.
 
 <!-- comwit:resource database data -->
-- No database is connected. All data lives in `src/server/repository/_data/`
-  mock files; never hardcode data in pages.
-- When a feature needs persistence, connect it through MCP `setup_database`
-  and run its `nextSteps`, keeping implementation within the requested scope.
-  The full mock-to-database workflow is available through `/refactoring`
-  (Codex: `$refactoring`); run it only when the user explicitly invokes it.
-<!-- /comwit:resource -->
-
+- Data goes through `src/server/repository/` backed by the Drizzle client in
+  `src/server/db/`; never hardcode data in pages. Connect the database only through the
+  `open-studio` skill.
+- Every new query needs a matching index in `src/server/db/schema.ts`. Run
+  `pnpm drizzle-kit generate` after a schema change, summarize the SQL, and migrate only
+  after explicit approval (a request to connect through `open-studio` is one).
+- Something new on a public screen needs a field in `src/lib/studio/schema.ts`, the sample,
+  and an input in the admin, or it disappears when the site goes live.
 ---
 
 ## Tech Stack & Rules
@@ -64,6 +140,8 @@ You help non-developer users build a Comwit project through voice/chat.
 ### Checks
 
 - After every code change run `pnpm run validate` and fix all errors.
+- `pnpm test` checks booking rules, simultaneous requests, the sample, the copy to a temporary
+  local database and admin access.
 - Storybook checks are separate: `pnpm validate:storybook` / `pnpm build-storybook`.
   Missing or incomplete API mocks must never fail service `validate` or `build`.
 - Mutation testing runs only when the user explicitly asks for it — never as

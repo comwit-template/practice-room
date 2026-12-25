@@ -1,15 +1,17 @@
 import type { Preview } from '@storybook/nextjs-vite'
 import { RootLayoutClient } from '../src/lib/layout/client'
+import '@fontsource-variable/anybody/wdth.css'
 import '../src/app/globals.css'
 import './preview.css'
 import { withPageShell } from './stories/shell'
-import { user } from './mocks/api/app-user'
 import { adminUser } from './mocks/api/admin-user'
+import { resetData } from './mocks/api/admin-data'
 import { initialUserForPage } from './mocks/session'
 
 const preview: Preview = {
   beforeEach(context) {
-    user.getMe.mockReset().mockResolvedValue(null)
+    resetData()
+    localStorage.removeItem('once-more:sample-bookings')
     adminUser.getMe.mockReset().mockImplementation(async () =>
       initialUserForPage(context.title, context.parameters.nextjs?.navigation?.pathname),
     )
@@ -19,7 +21,7 @@ const preview: Preview = {
     nextjs: { appDirectory: true },
     options: {
       storySort: {
-        order: ['디자인 시스템', '어드민', ['사용자 관리', '내 계정', '로그인'], '사용자', '*'],
+        order: ['디자인 시스템', '사용자', '어드민', ['예약', '시간 막기', '방과 요금', '연습실 정보', '내 계정', '로그인'], '*'],
       },
     },
   },

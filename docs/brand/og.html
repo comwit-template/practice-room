@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- 공유 이미지의 원본. 이름과 사진을 고친 뒤 1200×630 화면으로 열어 찍어서 public/og.png 에 저장한다. -->
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/anybody/wdth.css" />
+<style>
+  body {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    margin: 0;
+    overflow: hidden;
+    background: #4d1d35 url("../../public/studio/floor.webp") center / cover;
+  }
+  .marks {
+    position: absolute;
+    top: 196px;
+    right: 36px;
+    left: 36px;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    place-items: center;
+  }
+  .marks img {
+    width: 84px;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+  }
+  .marks img:nth-child(odd) {
+    rotate: -4deg;
+  }
+  .marks img:nth-child(3n) {
+    rotate: 5deg;
+  }
+  .dancer {
+    position: absolute;
+    top: 58px;
+    left: 176px;
+    width: 360px;
+  }
+  .ghost {
+    left: 8px;
+    opacity: 0.35;
+  }
+  h1 {
+    position: absolute;
+    right: 0;
+    bottom: 58px;
+    left: 0;
+    margin: 0;
+    color: #f8f3ea;
+    font: 850 124px/0.78 "Anybody Variable", sans-serif;
+    font-stretch: 150%;
+    text-align: center;
+    white-space: nowrap;
+  }
+</style>
+<div class="marks">
+  <img src="../../public/marks/tape.webp" alt="" /><img src="../../public/marks/tape.webp" alt="" /><img src="../../public/marks/tape.webp" alt="" /><img src="../../public/marks/tape.webp" alt="" />
+  <img src="../../public/marks/tape.webp" alt="" /><img src="../../public/marks/tape-blush.webp" alt="" /><img src="../../public/marks/tape.webp" alt="" /><img src="../../public/marks/tape.webp" alt="" />
+</div>
+<img class="dancer ghost" src="../../public/marks/dancer-2.webp" alt="" />
+<img class="dancer" src="../../public/marks/dancer-3.webp" alt="" />
+<h1>ONCE MORE</h1>
