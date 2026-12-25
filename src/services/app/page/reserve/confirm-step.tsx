@@ -2,10 +2,9 @@
 
 import { clock, dayLabel, lengthLabel, WEEKDAYS } from '@/lib/booking'
 import type { Question, Studio } from '@/lib/studio'
-import { sampleSite } from '@/lib/site-mode'
 import { pageTitle, PayRules, SeriesTotal } from '@/services/app/_components'
 import type { Person } from './person-step'
-import { WeekRows } from './summary'
+import { SampleNote, WeekRows } from './summary'
 import type { Draft } from './use-draft'
 
 export function ConfirmStep({ studio, draft, person, questions }: { studio: Studio; draft: Draft; person: Person; questions: Question[] }) {
@@ -37,7 +36,7 @@ export function ConfirmStep({ studio, draft, person, questions }: { studio: Stud
       <h2 className="mt-10 text-title-md font-semibold">결제와 취소</h2>
       <PayRules studio={studio} className="mt-3.5" />
       <p className="mt-2 text-body text-pretty text-soft-foreground">신청하면 연습실에서 확인하고 전화나 문자로 확정해 드려요. 지금은 돈을 내지 않아요.</p>
-      {sampleSite ? <p className="mt-7 rounded-control bg-primary-surface px-4 py-3 text-label text-primary-surface-foreground">지금은 견본이라 신청해도 연습실에 접수되지 않고 이 브라우저에만 남아요.</p> : null}
+      <SampleNote className="mt-6 lg:hidden" />
     </>
   )
 }

@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { clock, dayLabel, kstNow, lengthLabel, WEEKDAYS, weekday } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
 import { BOOKING_STATUS, canCancel, won, type Booking, type Studio } from '@/lib/studio'
-import { sampleSite } from '@/lib/site-mode'
 import { cn } from '@/lib/utils'
 import { bookingMarks, container, FloorBoard, FloorMarks, pageTitle, PayRules } from '@/services/app/_components'
 import { useBooking } from '@/services/app/state/booking'
@@ -64,7 +63,6 @@ export function BookingCard({ weeks, studio }: { weeks: Booking[]; studio: Studi
             })}
           </ul>
           <p className="flex items-baseline justify-between gap-4 pt-4 text-body font-medium">{live.length}주<span className="text-[1.625rem] leading-tight font-semibold tracking-[-0.02em] tabular-nums">{won(live.reduce((sum, { total }) => sum + total, 0))}</span></p>
-          {sampleSite ? <p className="mt-7 rounded-control bg-primary-surface px-4 py-3 text-label text-primary-surface-foreground">견본이라 실제로는 접수되지 않았어요. 이 브라우저에만 남아 있어요.</p> : null}
           <div className="mt-6 flex flex-wrap gap-2">
             <Button type="button" variant="outline" className="h-12 bg-card px-5" onClick={() => booking.actions.show([])}>다른 예약 찾기</Button>
             {open.length > 1 ? <Button type="button" variant="ghost" className="h-12 px-5 text-destructive" disabled={booking.busy} onClick={() => booking.actions.cancel(open)}>남은 {open.length}주 모두 취소</Button> : null}

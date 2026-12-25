@@ -1,6 +1,7 @@
 'use client'
 
 import { clock, dayLabel, WEEKDAYS } from '@/lib/booking'
+import { sampleSite } from '@/lib/site-mode'
 import { won } from '@/lib/studio'
 import { cn } from '@/lib/utils'
 import { SeriesTotal } from '@/services/app/_components'
@@ -17,8 +18,14 @@ export function Summary(props: BarProps) {
       <WeekRows draft={props.draft} className="mt-4" />
       <SeriesTotal {...price} />
       <div className="mt-5"><NextButton {...props} /></div>
+      {props.step === 'confirm' ? <SampleNote className="mt-3" /> : null}
     </aside>
   )
+}
+
+/** 연결하기 전에만 신청 단추 곁에 나온다. 다른 화면에는 견본이라는 말을 적지 않는다. */
+export function SampleNote({ className }: { className?: string }) {
+  return sampleSite ? <p className={cn('text-label text-pretty text-muted-foreground', className)}>견본 사이트라 신청해도 실제로 접수되지 않아요.</p> : null
 }
 
 /** 예약에 들어가는 주를 날짜와 값으로 적는다. 바꾼 주에는 달라진 방과 시각을 붙인다. */

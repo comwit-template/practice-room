@@ -55,6 +55,7 @@ export function RoomForm({ id, initial, onClose }: { id: string | null; initial:
         </section>
         <section className="space-y-4">
           <h3 className={title}>바닥, 신발, 소리</h3>
+          <p className="text-body-sm text-muted-foreground">처음 들어 있는 크기, 정원, 신발과 소리 기준은 견본이에요. 실제 기준으로 바꿔 주세요.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput label="바닥" value={room.floor} placeholder="탄성 마루" onChange={(floor) => set({ floor })} error={errors.floor} />
             <TextInput label="신발 기준" value={room.shoes} placeholder="실내용 운동화, 맨발" onChange={(shoes) => set({ shoes })} error={errors.shoes} />

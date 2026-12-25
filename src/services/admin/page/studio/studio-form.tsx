@@ -62,7 +62,7 @@ export function StudioForm({ initial, busy, onSave }: { initial: StudioContent; 
       <BookingSection booking={studio.booking} onChange={(change) => set('booking', change)} />
       <SeriesSection series={studio.series} onChange={(change) => set('series', change)} />
 
-      <AdminSection title="요금과 취소" description="시간당 요금은 방과 요금에서 정해요.">
+      <AdminSection title="요금과 취소" description="시간당 요금은 방과 요금에서 정해요. 처음 들어 있는 취소 기준은 견본이니 우리 연습실 기준으로 바꿔 주세요.">
         <TextInput label="요금 안내" value={studio.priceNote} placeholder="부가세를 넣은 값이에요." onChange={(priceNote) => put({ priceNote })} />
         <RowsEditor rows={studio.refunds} noun="취소 기준" blank={() => ({ when: '', back: '' })} onChange={(refunds) => put({ refunds })}>
           {(row, change) => (
@@ -89,7 +89,7 @@ export function StudioForm({ initial, busy, onSave }: { initial: StudioContent; 
 
       <AdminSection title="연습하는 모습"><Pictures rows={studio.scenes} shape="가로 3:2" noun="장면" blank={studio.location.image} onChange={(scenes) => put({ scenes })} /></AdminSection>
       <AdminSection title="방에 들어 있는 것"><Pictures rows={studio.pieces} shape="정사각형" noun="물건" blank={studio.location.image} onChange={(pieces) => put({ pieces })} /></AdminSection>
-      <AdminSection title="방 기준 안내" description="정원, 신발, 소리 기준 아래에 적는 한 줄이에요."><TextInput label="안내" value={studio.roomNote} onChange={(roomNote) => put({ roomNote })} /></AdminSection>
+      <AdminSection title="방 기준 안내" description="정원, 신발, 소리 기준 아래에 적는 한 줄이에요. 비워 두면 나오지 않아요."><TextInput label="안내" value={studio.roomNote} onChange={(roomNote) => put({ roomNote })} /></AdminSection>
       <AdminSection title="쓰시기 전에"><Guides rows={studio.guides} noun="안내" onChange={(guides) => put({ guides })} /></AdminSection>
 
       <AdminSection title="오시는 길">

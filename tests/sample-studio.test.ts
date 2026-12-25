@@ -32,6 +32,9 @@ describe('견본', () => {
   it('다녀간 팀, 건수, 후기를 지어내지 않는다', () => {
     expect(JSON.stringify([studio, rooms]).match(/후기|별점|이벤트|무료|최고|최초|유일|1위|보장|\d+건|\d+팀|누적/g)).toBeNull()
   })
+  it('손님이 읽는 글에 견본이라는 꼬리표를 붙이지 않는다', () => {
+    expect(JSON.stringify([studio, rooms, questions])).not.toContain('견본')
+  })
   it('예약은 밤 12시 전에 끝난다', () => {
     for (const { closesAt } of [...studio.hours.week, ...rooms.flatMap(({ week }) => week)]) expect(closesAt).toBeLessThan(1440)
   })

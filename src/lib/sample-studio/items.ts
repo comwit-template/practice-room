@@ -34,19 +34,19 @@ export const studio: Studio = {
     { name: '탈의실', text: '방마다 가까운 칸이 있어요', image: square('piece-changing') },
     { name: '테이프', text: '자리를 표시하고 떼어 가세요', image: square('piece-tape') },
   ],
-  roomNote: '크기, 정원, 신발과 소리 기준은 견본이에요.',
-  priceNote: '견본 요금이에요. 방 하나를 빌리는 값이라 사람이 늘어도 같아요.',
+  roomNote: '',
+  priceNote: '방 하나를 빌리는 값이라 사람이 늘어도 요금은 같아요.',
   series: {
     discounts: [
       { weeks: 4, percent: 5 },
       { weeks: 8, percent: 10 },
     ],
-    payment: '확정 안내를 받은 뒤 예약한 주를 한 번에 입금해요. 첫 주 사흘 전까지 들어오지 않으면 자리가 풀려요. (견본)',
+    payment: '확정 안내를 받은 뒤 예약한 주를 한 번에 입금해요. 첫 주 사흘 전까지 들어오지 않으면 자리가 풀려요.',
   },
   refunds: [
-    { when: '그 주의 이용 7일 전까지', back: '전액 (견본)' },
-    { when: '그 주의 이용 3일 전까지', back: '절반 (견본)' },
-    { when: '그 뒤', back: '돌려드리지 않아요 (견본)' },
+    { when: '그 주의 이용 7일 전까지', back: '전액' },
+    { when: '그 주의 이용 3일 전까지', back: '절반' },
+    { when: '그 뒤', back: '돌려드리지 않아요' },
   ],
   hours: {
     week: Array.from({ length: 7 }, () => ({ open: true, opensAt: at(10), closesAt: at(23) })),
@@ -65,7 +65,7 @@ export const studio: Studio = {
     { title: '정리', text: '끝나기 5분 전에 테이프를 떼고 의자와 바를 제자리에 돌려 주세요.' },
   ],
   location: {
-    address: '○○시 ○○구 연습길 58, 2층 (견본 주소)',
+    address: '○○시 ○○구 연습길 58, 2층',
     mapUrl: '',
     image: wide('entrance'),
     guides: [

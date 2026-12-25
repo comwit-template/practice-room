@@ -32,7 +32,9 @@ Run only the missing steps. Never print environment values.
 
 1. **Check what was given.** Read the message, any attached files and
    `src/lib/sample-studio/items.ts`. Note what is filled in, what is blank and what still
-   says 원스모어, ONCE MORE, 견본 or a placeholder. If the site is already live, change it in the admin
+   says 원스모어, ONCE MORE or a placeholder. Sample values carry no label on screen, so
+   treat every price, discount, payment and refund line, size, capacity, shoe and sound rule and
+   the address as made up until the owner confirms it. If the site is already live, change it in the admin
    instead of the sample files and skip to what is missing.
 2. **Ask for the blanks once.** One message with everything you still need: the blank
    lines, a short Latin name for the wordmark, each room's hourly price on weekdays and
@@ -94,7 +96,7 @@ counts or reviews; leave out what is unknown and list it at the end.
 | Discount for several weeks, how to pay | `series` in `studio`. Each step is the number of weeks and the percent off every week. An empty list means no discount |
 | Preparation and cleaning, start interval, length unit, notice, months ahead | `booking` in `studio`. Multiples of 10 minutes. `before + after` is the gap between two bookings. Keep `months` at 3 or more so the eighth week is inside the range |
 | Opening hours, closed days | `hours`. Close by 24:00: a booking cannot cross midnight. `12-25` repeats every year, `2027-02-08` is that day only. Ask for 설날 and 추석: they move each year |
-| Refund terms, price note, size, what is included | `refunds`, `priceNote`, `roomNote`, `specs`, `included`. Take out every (견본) once the real value is in |
+| Refund terms, price note, size, what is included | `refunds`, `priceNote`, `roomNote`, `specs`, `included`. The refund and payment lines look real but are samples: replace them or ask |
 | What guests are asked | `questions` in the same file |
 | Another weekly space (music room, court, class room) | `grep -rn "연습\|바닥\|신발" src/services src/app src/lib/sample-studio`. The eight weeks and prices work as they are |
 | Colors | The `:root` block under "원스모어 테마" in `src/app/globals.css`, the same background in `src/app/manifest.ts` and `themeColor` in `src/app/layout.tsx`. Keep text contrast at 4.5:1 or more. The floor photos carry the main colour, so a new colour needs new floor photos and dancers |
