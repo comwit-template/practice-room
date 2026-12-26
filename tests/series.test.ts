@@ -118,10 +118,10 @@ it('저장하기 전에 모든 주를 다시 보고, 찬 주의 날짜를 모두
   const check = (weeks: { roomId: string; day: string; start: number }[], total = quoteSeries(weeks.map(({ day }) => ({ room: big, day })), 120, studio.series.discounts).total) =>
     checkBooking({ studio, rooms, now: calendar.now, sheetOn: (id, day) => calendar.rooms[id]?.find((sheet) => sheet.day === day) }, { weeks, minutes: 120, people: 4, total })
   const weeks = days.map((day) => ({ roomId: big.id, day, start: at('14:00') }))
-  expect(check(weeks)).toEqual({ error: expect.stringMatching(/^1월 11일 \(월\), 2월 1일 \(월\)에는 방금 다른 예약/) })
+  expect(check(weeks)).toEqual({ error: expect.stringMatching(/^1월 11일 \(월\), 2월 1일 \(월\) 예약이 마감됐습니다/) })
   expect(check(weeks.filter((_, index) => index !== 1 && index !== 4))).toHaveProperty('weeks.length', 6)
-  expect(check([weeks[0]], 1)).toEqual({ error: expect.stringContaining('요금이 바뀌었어요') })
-  expect(check([{ ...weeks[0], roomId: '없음' }], 0)).toEqual({ error: expect.stringContaining('빌려주지 않는 방') })
+  expect(check([weeks[0]], 1)).toEqual({ error: expect.stringContaining('요금이 변경됐습니다') })
+  expect(check([{ ...weeks[0], roomId: '없음' }], 0)).toEqual({ error: expect.stringContaining('대관할 수 없는 연습실') })
   expect(check([{ ...weeks[0], day: addDays(today, 200) }])).toEqual({ error: expect.stringContaining('아직 예약을 받지 않는') })
   expect(weekday(days[7])).toBe(1)
 })

@@ -4,13 +4,13 @@ import type { Booking, Spot, SpotState } from '@/lib/studio'
 /** 자리 표시 하나. note 는 날짜 아래에 적는 짧은 말이고 say 는 화면을 읽어 주는 말이다. */
 export type Mark = { day: Day; state: SpotState; note: string; say: string }
 
-const SAY: Record<SpotState, string> = { open: '비어 있음', moved: '바꿈', taken: '이미 참', closed: '쉬는 날', out: '예약하지 않음' }
+const SAY: Record<SpotState, string> = { open: '예약 가능', moved: '일정 변경', taken: '마감', closed: '휴무', out: '제외' }
 
 /** 고르는 중인 여덟 주. 바꾼 주에는 달라진 것만 적는다. */
 export function spotMarks(spots: Spot[], base: { room: { id: string }; start: number }): Mark[] {
   return spots.map(({ day, state, room, start }, index) => {
     const changed = [room.id === base.room.id ? '' : room.name, start === base.start ? '' : clock(start)].filter(Boolean).join(' ')
-    const note = { open: '', moved: changed, taken: '찼어요', closed: '쉬는 날', out: '뺐어요' }[state]
+    const note = { open: '예약 가능', moved: changed, taken: '마감', closed: '휴무', out: '제외' }[state]
     return { day, state, note, say: `${index + 1}주째 ${dayLabel(day)}, ${SAY[state]}${state === 'moved' ? ` ${changed}` : ''}` }
   })
 }

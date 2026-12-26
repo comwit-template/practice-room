@@ -4,7 +4,7 @@ export const siteConfig = {
   /** 로고 글자. 관리자와 없는 화면에서 쓴다. 사이트의 이름은 연습실 정보를 따른다. */
   wordmark: "ONCE MORE",
   title: "원스모어 ONCE MORE | 댄스·연기 연습실 대여",
-  description: "매주 같은 시간을 여덟 주까지 한 번에 예약하는 연습실. 이미 찬 주만 다른 시각이나 방으로 바꾸고 총액을 바로 볼 수 있어요.",
+  description: "매주 같은 시간에 최대 8주까지 연습실을 예약할 수 있습니다. 일정이 겹치는 주만 시간이나 방을 바꾸고 할인 후 총액을 확인하세요.",
   /** 1200×630, public/og.png */
   ogImage: "/og.png",
   locale: "ko_KR",

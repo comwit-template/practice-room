@@ -20,21 +20,21 @@ export default function RoomDetail() {
   if (!room)
     return (
       <div className={cn(container, 'grid min-h-[60vh] place-content-center gap-5 text-center')}>
-        <h1 className={pageTitle}>지금은 빌려주지 않는 방이에요</h1>
+        <h1 className={pageTitle}>현재 대관할 수 없는 연습실입니다</h1>
         <p><Link href="/rooms" className={textLink}>다른 방 보기</Link></p>
       </div>
     )
   const range = openRange(info)
   const rows = [
-    ['한 시간', `평일 ${won(room.price)}\n주말 ${won(room.weekendPrice)}`],
+    ['시간당 요금', `평일 ${won(room.price)}\n주말 ${won(room.weekendPrice)}`],
     ['이용 시간', `${lengthLabel(room.minMinutes)}부터 ${lengthLabel(room.maxMinutes)}까지`],
     ['정원', `${room.maxPeople}명`],
     ['바닥', room.floor],
     ['신발', room.shoes],
-    ['소리', room.quietFrom === null ? '여는 동안 그대로 써요' : `${clockLabel(room.quietFrom)}부터 줄여요`],
+    ['소음 관리', room.quietFrom === null ? '별도 시간 제한 없음' : `${clockLabel(room.quietFrom)}부터 저음 줄이기`],
     ...room.specs.map(({ name, value }) => [name, value]),
-    ['여는 때', `${workDays(info, room.week)}\n${clock(range.from)} – ${clock(range.to)}`],
-    ...(room.included.length ? [['들어 있는 것', room.included.join(', ')]] : []),
+    ['운영 시간', `${workDays(info, room.week)}\n${clock(range.from)} – ${clock(range.to)}`],
+    ...(room.included.length ? [['기본 제공', room.included.join(', ')]] : []),
   ]
   const [cover, ...photos] = room.photos
   const next = rooms[(at + 1) % rooms.length]
@@ -49,7 +49,7 @@ export default function RoomDetail() {
         <div className="md:col-span-5">
           <p className="text-[1.375rem] leading-snug font-semibold tracking-[-0.025em] text-balance md:text-[1.875rem]">{room.line}</p>
           <p className="mt-4 max-w-md text-body text-pretty text-soft-foreground">{room.text}</p>
-          <Button asChild className={cn(bigButton, 'mt-7 max-sm:w-full')}><Link href={`/reserve?room=${room.slug}`}>{room.name} 매주 예약하기</Link></Button>
+          <Button asChild className={cn(bigButton, 'mt-7 max-sm:w-full')}><Link href={`/reserve?room=${room.slug}`}>{room.name} 예약 가능 시간 보기</Link></Button>
         </div>
         <dl className="border-t border-foreground md:col-span-6 md:col-start-7">
           {rows.map(([name, value]) => (

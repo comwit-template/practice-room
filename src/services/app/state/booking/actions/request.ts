@@ -1,6 +1,7 @@
 import { action } from '@comwit/state'
 import { toast } from '@/lib/components/ui/toast'
 import { dayLabel } from '@/lib/booking'
+import { sampleSite } from '@/lib/site-mode'
 import { popup } from '@/lib/popup'
 import type { Booking, BookingInput } from '@/lib/studio'
 import { bookingApi } from '../../source'
@@ -36,10 +37,9 @@ export const requestActions = action<BookingActions>(({ state }) => {
     async cancel(weeks: Booking[]) {
       const [first] = weeks
       if (!first) return
-      const paid = weeks.some(({ status }) => status === 'confirmed')
       const ok = await popup.confirm({
         title: weeks.length > 1 ? `남은 ${weeks.length}주를 모두 취소할까요?` : `${dayLabel(first.day)} 한 주만 취소할까요?`,
-        description: `그 시각이 다른 분에게 다시 열려요.${paid ? ' 이미 낸 돈은 취소 기준에 따라 돌려드려요.' : ''}${weeks.length > 1 ? '' : ' 다른 주는 그대로예요.'}`,
+        description: sampleSite ? '이 브라우저에 저장한 체험 내역만 변경합니다.' : `이미 입금하셨다면 연습실에서 취소 기준에 따라 환불을 처리합니다.${weeks.length > 1 ? '' : ' 나머지 주의 요금은 그대로입니다.'}`,
         confirmText: weeks.length > 1 ? '모두 취소' : '이 주만 취소',
         cancelText: '그대로 두기',
         destructive: true,

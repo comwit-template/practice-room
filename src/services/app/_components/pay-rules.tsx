@@ -15,7 +15,7 @@ export function PayRules({ studio, className }: { studio: Pick<Studio, 'series' 
           <dd className="shrink-0 text-right">{back}</dd>
         </div>
       ))}
-      <div className="py-3.5 text-label text-pretty text-muted-foreground">취소 기준은 한 주씩 따로 봐요. 한 주를 취소해도 남은 주의 요금은 그대로예요.</div>
+      <div className="py-3.5 text-label text-pretty text-muted-foreground">각 이용일에 따라 환불 기준을 따로 적용합니다. 한 주만 취소해도 나머지 주의 요금과 할인율은 그대로입니다.</div>
     </dl>
   )
 }

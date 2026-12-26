@@ -5,7 +5,7 @@ import type { Booking, BookingInput, Quote, Room, Studio } from './types'
 export type CheckedWeek = { room: Room; day: Day; start: number; quote: Quote }
 
 /** 찬 주의 날짜만 모아 알려 준다. 나머지 주는 고른 그대로 둔다. */
-export const takenMessage = (days: Day[]): string => `${days.map(dayLabel).join(', ')}에는 방금 다른 예약이 들어왔어요. 그 주만 다시 골라 주세요.`
+export const takenMessage = (days: Day[]): string => `${days.map(dayLabel).join(', ')} 예약이 마감됐습니다. 해당 주의 시간이나 방을 다시 선택해 주세요.`
 
 /**
  * 신청한 주를 하나도 빠뜨리지 않고 다시 본다. 견본과 서버가 함께 쓴다.
@@ -19,7 +19,7 @@ export function checkBooking(
   const taken: Day[] = []
   for (const { roomId, day, start } of weeks) {
     const room = rooms.find(({ id }) => id === roomId)
-    if (!room) return { error: '지금은 빌려주지 않는 방이 있어요. 다시 골라 주세요.' }
+    if (!room) return { error: '대관할 수 없는 연습실이 있습니다. 다른 방을 선택해 주세요.' }
     const wrong = orderProblem(room, studio.booking.unit, { minutes, people })
     if (wrong) return { error: wrong }
     const problem = startProblem(sheetOn(roomId, day), start, minutes, studio.booking, now)
@@ -29,7 +29,7 @@ export function checkBooking(
   }
   if (taken.length) return { error: takenMessage(taken) }
   const price = quoteSeries(picked, minutes, studio.series.discounts)
-  if (price.total !== total) return { error: '그 사이 요금이 바뀌었어요. 화면을 새로 열어 총액을 다시 확인해 주세요.' }
+  if (price.total !== total) return { error: '요금이 변경됐습니다. 새로고침 후 총액을 다시 확인해 주세요.' }
   return { weeks: picked.map((week, index) => ({ ...week, quote: price.weeks[index] })) }
 }
 

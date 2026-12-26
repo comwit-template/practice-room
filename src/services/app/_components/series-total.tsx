@@ -11,7 +11,7 @@ export function SeriesTotal({ full, off, percent, total, weeks, className }: Ser
       </div>
       {off ? (
         <div className="flex justify-between gap-4 pt-1.5 text-body">
-          <dt className="text-soft-foreground">이어서 쓰는 할인 {percent}%</dt>
+          <dt className="text-soft-foreground">정기 대관 할인 {percent}%</dt>
           <dd className="tabular-nums">−{won(off)}</dd>
         </div>
       ) : null}

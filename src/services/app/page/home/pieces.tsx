@@ -9,7 +9,7 @@ export function Pieces({ pieces, className }: { pieces: Studio['pieces']; classN
   if (!pieces.length) return null
   return (
     <section className={cn(container, 'pt-24 md:pt-40', className)}>
-      <h2 className={sectionTitle}>몸이 먼저 닿는 것들</h2>
+      <h2 className={sectionTitle}>시설과 비품</h2>
       <ul className="mt-7 grid grid-cols-2 gap-x-2 gap-y-8 md:mt-12 md:grid-cols-3 md:gap-x-5 md:gap-y-12">
         {pieces.map(({ name, text, image }) => (
           <li key={name}>

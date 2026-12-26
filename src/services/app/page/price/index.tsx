@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { lengthLabel } from '@/lib/booking'
-import { quoteSeries, rentLengths, WEEKS, won, type Room, type Studio } from '@/lib/studio'
+import { openWeekdays, quoteSeries, rentLengths, WEEKS, won, type Room, type Studio } from '@/lib/studio'
 import { Button } from '@/lib/components/ui/button'
 import { SegmentedControl } from '@/lib/components/ui/segmented-control'
 import { cn } from '@/lib/utils'
@@ -17,7 +17,7 @@ export default function PricePage() {
   const discounts = [...info.series.discounts].sort((a, b) => a.weeks - b.weeks)
   return (
     <div className={cn(container, 'pt-8 pb-24 md:pt-14 md:pb-36')}>
-      <h1 className={pageTitle}>요금</h1>
+      <h1 className={pageTitle}>연습실 대관료</h1>
       {info.priceNote ? <p className="mt-2 text-body text-pretty text-soft-foreground">{info.priceNote}</p> : null}
       <ul className="mt-8 border-t border-foreground md:mt-14">
         {rooms.map((room) => (
@@ -26,8 +26,8 @@ export default function PricePage() {
               <h2 className="wide text-[1.75rem] leading-none tracking-[-0.03em] text-primary md:text-[3rem]">{room.name}</h2>
               <p className="mt-2.5 text-label text-soft-foreground md:text-body">{room.maxPeople}명까지, {lengthLabel(room.minMinutes)}부터</p>
             </div>
-            <Hourly name="평일 한 시간" amount={room.price} />
-            <Hourly name="주말 한 시간" amount={room.weekendPrice} />
+            <Hourly name="평일 시간당" amount={room.price} />
+            <Hourly name="주말 시간당" amount={room.weekendPrice} />
           </li>
         ))}
       </ul>
@@ -40,14 +40,14 @@ export default function PricePage() {
         <div className="space-y-14">
           {discounts.length ? (
             <section>
-              <h2 className={sectionTitle}>이어서 쓰면</h2>
+              <h2 className={sectionTitle}>정기 대관 할인</h2>
               <dl className="mt-5 border-t border-foreground text-body">
                 {discounts.map(({ weeks, percent }) => <div key={weeks} className="flex justify-between gap-4 border-b border-border py-3.5"><dt className="text-soft-foreground">{weeks}주{weeks < WEEKS ? '부터' : ''}</dt><dd className="font-medium">모든 주 {percent}% 할인</dd></div>)}
               </dl>
             </section>
           ) : null}
           <section>
-            <h2 className={sectionTitle}>여는 시간</h2>
+            <h2 className={sectionTitle}>운영 시간</h2>
             <HoursTable hours={info.hours} className="mt-5" />
           </section>
         </div>
@@ -72,12 +72,13 @@ function Calculator({ studio, rooms }: { studio: Studio; rooms: Room[] }) {
   const lengths = rentLengths(studio, room)
   const minutes = lengths.includes(length) ? length : room.minMinutes
   const at = lengths.indexOf(minutes)
+  const day = openWeekdays(studio, room.week).find((d) => weekend === (d === 0 || d === 6))
   // 2023-01-02 는 월요일, 2023-01-07 은 토요일이다.
   const price = quoteSeries(Array.from({ length: weeks }, () => ({ room, day: weekend ? '2023-01-07' : '2023-01-02' })), minutes, studio.series.discounts)
   return (
     <section className="grid gap-9 pt-20 md:grid-cols-2 md:gap-20 md:pt-36">
       <div>
-        <h2 className={sectionTitle}>매주 쓰면 얼마일까요?</h2>
+        <h2 className={sectionTitle}>주 수에 따른 대관료 계산</h2>
         <RoomTabs rooms={rooms} value={room.id} onChange={setRoom} className="mt-6 flex-wrap" />
         <div className="mt-6 flex flex-wrap gap-2">
           <SegmentedControl aria-label="요일" size="md" options={[{ value: 'week', label: '평일' }, { value: 'end', label: '주말' }]} value={weekend ? 'end' : 'week'} onValueChange={(value) => setWeekend(value === 'end')} className="h-12" />
@@ -87,7 +88,9 @@ function Calculator({ studio, rooms }: { studio: Studio; rooms: Room[] }) {
       </div>
       <div>
         <SeriesTotal {...price} />
-        <Button asChild className="mt-6 h-13 w-full text-body font-semibold"><Link href={`/reserve?room=${room.slug}&len=${minutes}&weeks=${weeks}`}>이대로 시간 고르기</Link></Button>
+        {day === undefined ? <p className="mt-6">이 연습실은 {weekend ? '주말' : '평일'}에 운영하지 않습니다.</p> : (
+          <Button asChild className="mt-6 h-13 w-full text-body font-semibold"><Link href={`/reserve?room=${room.slug}&len=${minutes}&weeks=${weeks}&weekday=${day}`}>예약 가능 시간 보기</Link></Button>
+        )}
       </div>
     </section>
   )

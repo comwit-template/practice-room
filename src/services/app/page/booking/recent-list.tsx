@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronRightIcon } from '@comwit/ui/icons'
-import { clock, dayLabel, WEEKDAYS, weekday } from '@/lib/booking'
+import { clock, dayLabel } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
 import { won } from '@/lib/studio'
 import { sectionTitle } from '@/services/app/_components'
@@ -14,16 +14,16 @@ export function RecentList() {
   if (!series.length) return null
   return (
     <section>
-      <h2 className={sectionTitle}>이 브라우저에서 신청한 예약</h2>
+      <h2 className={sectionTitle}>이 브라우저의 예약 체험 내역</h2>
       <ul className="mt-6 divide-y divide-border border-y border-border">
         {series.map((weeks) => {
-          const [first] = weeks
           const live = weeks.filter(({ status }) => status !== 'cancelled')
+          const first = live[0] ?? weeks[0]
           return (
             <li key={first.code}>
               <Button type="button" variant="plain" size="none" onClick={() => booking.actions.show(weeks)} className="flex w-full items-center gap-5 py-4 text-left">
                 <span className="wide w-24 shrink-0 text-[0.9375rem] tracking-[-0.02em] text-primary">{first.roomName}</span>
-                <span className="min-w-0 flex-1 text-label text-soft-foreground">매주 {WEEKDAYS[weekday(first.day)]}요일 {clock(first.start)}, {dayLabel(first.day)}부터</span>
+                <span className="min-w-0 flex-1 text-label text-soft-foreground">{dayLabel(first.day)} {clock(first.start)}부터</span>
                 <span className="shrink-0 text-right text-label"><span className="block font-medium">{live.length ? `${live.length}주` : '취소'}</span><span className="block text-muted-foreground tabular-nums max-sm:hidden">{won(live.reduce((sum, { total }) => sum + total, 0))}</span></span>
                 <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" />
               </Button>

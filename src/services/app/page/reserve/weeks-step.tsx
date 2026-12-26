@@ -1,7 +1,7 @@
 'use client'
 
 import { clock, lengthLabel, WEEKDAYS } from '@/lib/booking'
-import { WEEKS, won, type Room, type Studio } from '@/lib/studio'
+import { hourPrice, WEEKS, won, type Room, type Studio } from '@/lib/studio'
 import { Button } from '@/lib/components/ui/button'
 import { Skeleton } from '@/lib/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -46,8 +46,8 @@ export function WeeksStep({ studio, rooms, draft }: { studio: Studio; rooms: Roo
                   <Photo image={one.photos[0]} alt="" sizes="(min-width: 1280px) 16vw, 45vw" className="aspect-[3/2] w-full" />
                   <span className="block px-3 pt-3 pb-3">
                     <span className={cn('wide block text-[1.0625rem] leading-none tracking-[-0.02em]', on && 'text-primary')}>{one.name}</span>
-                    <span className="mt-2 block text-label tabular-nums">{won(one.price)}</span>
-                    <span className="block text-caption text-muted-foreground">{one.maxPeople}명까지</span>
+                    <span className="mt-2 block text-label tabular-nums">{draft.spots?.[0] ? `시간당 ${won(hourPrice(one, draft.spots[0].day))}` : '—'}</span>
+                    <span className="block text-caption text-muted-foreground">최대 {one.maxPeople}명 · {one.floor}</span>
                   </span>
                 </Button>
               </li>
@@ -56,10 +56,10 @@ export function WeeksStep({ studio, rooms, draft }: { studio: Studio; rooms: Roo
         </ul>
       </Part>
       <Part title="요일"><WeekdayPicker open={weekdays} value={weekday} onChange={(next) => go({ weekday: next })} className="max-w-2xl" /></Part>
-      <Part title="시작 시각" note={`점 하나가 한 주예요. 짙은 점은 비어 있고 옅은 점은 찼어요.`}>
+      <Part title="시작 시간" note="점 하나가 한 주를 나타냅니다. 진한 점은 예약 가능한 주입니다.">
         {starts.length ? <StartPicker starts={starts} value={start} onChange={(next) => go({ at: next })} /> : <Skeleton className="h-50 w-full" />}
       </Part>
-      <Part title="얼마나, 몇 분이, 몇 주 동안">
+      <Part title="이용 시간·인원·기간">
         <div className="flex flex-wrap gap-2">
           <Stepper label="이용 시간" value={minutes} text={lengthLabel(minutes)} canLess={at > 0} canMore={at < lengths.length - 1} onLess={() => go({ len: lengths[at - 1] })} onMore={() => go({ len: lengths[at + 1] })} className="max-sm:w-full" />
           <Stepper label="인원" value={people} text={`${people}명`} canLess={people > 1} canMore={people < room.maxPeople} onLess={() => go({ people: people - 1 })} onMore={() => go({ people: people + 1 })} className="max-sm:flex-1" />

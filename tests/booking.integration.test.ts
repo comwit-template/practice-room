@@ -90,7 +90,7 @@ describe('같은 방을 겹쳐서 예약할 수 없다', () => {
     const results = await Promise.allSettled(inputs.map((input) => booking.create(input)))
     expect(results.filter(({ status }) => status === 'fulfilled')).toHaveLength(1)
     for (const result of results)
-      if (result.status === 'rejected') expect(String(result.reason)).toMatch(/방금 다른 예약/)
+      if (result.status === 'rejected') expect(String(result.reason)).toMatch(/예약이 마감됐습니다/)
     expect(await context.db!.select().from(bookings)).toHaveLength(1)
     // 준비 10분, 두 시간, 정리 20분이라 9:50 부터 12:20 앞까지 10분 칸 열다섯 개
     const slots = await takenSlots()
@@ -115,9 +115,9 @@ describe('같은 방을 겹쳐서 예약할 수 없다', () => {
   })
   it('길이가 달라도 겹치면 막고, 준비와 정리가 끝나는 시각부터 바로 받는다', async () => {
     await book('big', '12:00')
-    for (const start of ['10:00', '10:30', '12:00', '13:30', '14:00']) await expect(book('big', start), start).rejects.toThrow('방금 다른 예약')
+    for (const start of ['10:00', '10:30', '12:00', '13:30', '14:00']) await expect(book('big', start), start).rejects.toThrow('예약이 마감됐습니다')
     // 앞에서 시작해 길게 덮는 예약도 막는다.
-    await expect(book('big', '09:00', { minutes: 480 })).rejects.toThrow('방금 다른 예약')
+    await expect(book('big', '09:00', { minutes: 480 })).rejects.toThrow('예약이 마감됐습니다')
     // 9:30 부터 두 시간이면 11:30 에 끝나고, 정리 20분과 다음 준비 10분이 딱 맞는다.
     expect(await freeOn('big', 120)).toEqual(['09:00', '09:30', '14:30', '15:00', '15:30', '16:00'])
     await expect(book('big', '09:30')).resolves.toMatchObject({ status: 'requested', minutes: 120 })
@@ -224,11 +224,11 @@ describe('총액은 서버가 다시 계산한다', () => {
     await expect(book('big', '10:00', { day: next(6) })).resolves.toMatchObject({ total: 160000 })
   })
   it('화면이 보낸 총액이 다르면 받지 않는다', async () => {
-    await expect(book('big', '10:00', { total: 1 })).rejects.toThrow('요금이 바뀌었어요')
+    await expect(book('big', '10:00', { total: 1 })).rejects.toThrow('요금이 변경됐습니다')
     const seen = await request('big', '10:00', { day: next(2) })
     const { id, ...input } = (await adminRoom.findAll())[0]
     await adminRoom.save(id, { ...input, price: 70000 })
-    await expect(booking.create(seen)).rejects.toThrow('요금이 바뀌었어요')
+    await expect(booking.create(seen)).rejects.toThrow('요금이 변경됐습니다')
     await expect(book('big', '10:00', { day: next(2) })).resolves.toMatchObject({ total: 140000 })
     expect(await context.db!.select().from(bookings)).toHaveLength(1)
   })
@@ -261,7 +261,7 @@ describe('매주 같은 시각을 한 번에 예약한다', () => {
   it('한 주만 차 있어도 아무것도 저장하지 않고, 그 주의 날짜를 알려 준다', async () => {
     await book('big', '11:00', { day: day(17) })
     const input = await request('big', '10:00', { weeks: weekly('big', '10:00', 8) })
-    await expect(booking.create(input)).rejects.toThrow(`${dayLabel(day(17))}에는 방금 다른 예약`)
+    await expect(booking.create(input)).rejects.toThrow(`${dayLabel(day(17))} 예약이 마감됐습니다`)
     expect(await context.db!.select().from(bookings)).toHaveLength(1)
     // 그 주만 다른 방으로 바꾸거나 빼면 나머지는 그대로 받는다.
     const moved = weekly('big', '15:00', 4).map((week) => (week.day === day(17) ? { ...week, roomId: rooms.small.id } : week))
@@ -294,7 +294,7 @@ describe('매주 같은 시각을 한 번에 예약한다', () => {
     expect(after.map(({ status }) => status)).toEqual(['requested', 'requested', 'cancelled', 'requested', 'requested', 'requested', 'requested', 'requested'])
     expect(after.map(({ total }) => total)).toEqual(made.map(({ total }) => total))
     await expect(book('big', '10:00', { day: made[2].day })).resolves.toBeTruthy()
-    await expect(book('big', '10:00', { day: made[3].day })).rejects.toThrow('방금 다른 예약')
+    await expect(book('big', '10:00', { day: made[3].day })).rejects.toThrow('예약이 마감됐습니다')
     // 남은 주를 한꺼번에 취소한다.
     const rest = after.filter(({ status }) => status === 'requested').map(({ id }) => id)
     expect((await booking.cancel(made[0].code, made[0].phone, rest)).every(({ status }) => status === 'cancelled')).toBe(true)
@@ -406,9 +406,9 @@ describe('관리자', () => {
   it('막은 시간은 예약되지 않고, 예약이 하나라도 섞이면 아무 날도 막지 않는다', async () => {
     const roomId = rooms.big.id
     await adminCalendar.block({ roomId, days: [day(3), day(4)], from: 720, to: 840, reason: '수리' })
-    await expect(book('big', '12:30')).rejects.toThrow('방금 다른 예약')
+    await expect(book('big', '12:30')).rejects.toThrow('예약이 마감됐습니다')
     // 막은 시간 앞에는 정리할 시간까지 있어야 한다.
-    await expect(book('big', '10:00')).rejects.toThrow('방금 다른 예약')
+    await expect(book('big', '10:00')).rejects.toThrow('예약이 마감됐습니다')
     await expect(book('big', '09:30')).resolves.toBeTruthy()
     await expect(book('small', '14:00')).resolves.toBeTruthy()
     await book('big', '15:00', { day: day(5) })
@@ -419,7 +419,7 @@ describe('관리자', () => {
     ])
     await adminCalendar.unblock([sheets.days[0].blocks[0].id])
     await expect(book('big', '12:00')).resolves.toBeTruthy()
-    await expect(book('big', '12:00', { day: day(4) })).rejects.toThrow('방금 다른 예약')
+    await expect(book('big', '12:00', { day: day(4) })).rejects.toThrow('예약이 마감됐습니다')
   })
   it('한 달을 하루 종일 막아도 저장하고, 그 주는 모두 찬 자리로 나온다', async () => {
     const days = Array.from({ length: 31 }, (_, index) => day(index + 1))
@@ -454,7 +454,7 @@ describe('관리자', () => {
     expect((await studio.find()).rooms.at(-1)!.name).toBe('새방')
     await adminRoom.save(id, { ...small, active: false })
     expect((await studio.find()).rooms.map(({ name }) => name)).toEqual(['큰방', '새방'])
-    await expect(book('small', '14:00')).rejects.toThrow('빌려주지 않는 방')
+    await expect(book('small', '14:00')).rejects.toThrow('대관할 수 없는 연습실')
     const [photo] = small.photos
     await expect(adminRoom.save(id, { ...small, photos: [{ ...photo, url: 'https://other.invalid/a.webp' }] })).rejects.toThrow('올린 사진만')
   })

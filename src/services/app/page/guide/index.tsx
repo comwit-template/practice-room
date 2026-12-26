@@ -24,7 +24,7 @@ export default function Guide() {
           ))}
         </dl>
         <section className="pt-20 md:pt-32">
-          <h2 className={sectionTitle}>방마다 다른 기준</h2>
+          <h2 className={sectionTitle}>연습실별 이용 조건</h2>
           <ul className="mt-6 border-t border-foreground md:mt-10">
             {rooms.map((room) => (
               <li key={room.id} className="grid gap-x-8 gap-y-3 border-b border-border py-5 md:grid-cols-[1.2fr_0.6fr_1fr_1.6fr_1.2fr] md:items-baseline">
@@ -33,7 +33,7 @@ export default function Guide() {
                   <Fact name="정원" value={`${room.maxPeople}명`} />
                   <Fact name="바닥" value={room.floor} />
                   <Fact name="신발" value={room.shoes} />
-                  <Fact name="소리 줄이는 시각" value={room.quietFrom === null ? '없어요' : clockLabel(room.quietFrom)} />
+                  <Fact name="저음 제한 시작" value={room.quietFrom === null ? '제한 없음' : clockLabel(room.quietFrom)} />
                 </dl>
               </li>
             ))}

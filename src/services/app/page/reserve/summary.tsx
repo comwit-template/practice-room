@@ -25,7 +25,7 @@ export function Summary(props: BarProps) {
 
 /** 연결하기 전에만 신청 단추 곁에 나온다. 다른 화면에는 견본이라는 말을 적지 않는다. */
 export function SampleNote({ className }: { className?: string }) {
-  return sampleSite ? <p className={cn('text-label text-pretty text-muted-foreground', className)}>견본 사이트라 신청해도 실제로 접수되지 않아요.</p> : null
+  return sampleSite ? <p className={cn('text-label text-pretty text-muted-foreground', className)}>체험 내역은 이 브라우저에만 저장합니다. 연습실로 신청을 보내지 않으며 실제 예약이나 결제는 없습니다.</p> : null
 }
 
 /** 예약에 들어가는 주를 날짜와 값으로 적는다. 바꾼 주에는 달라진 방과 시각을 붙인다. */

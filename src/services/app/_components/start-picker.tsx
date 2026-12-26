@@ -18,7 +18,7 @@ export function StartPicker({ starts, value, onChange, className }: { starts: { 
             variant="outline"
             role="radio"
             aria-checked={on}
-            aria-label={`${clockLabel(start)}, ${WEEKS}주 가운데 ${open}주 비어 있음`}
+            aria-label={`${clockLabel(start)}, ${WEEKS}주 가운데 ${open}주 예약 가능`}
             disabled={!open}
             onClick={() => onChange(start)}
             className={cn('h-15 min-w-0 flex-col gap-2 px-0', on ? 'border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground' : 'border-border bg-card')}

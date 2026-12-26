@@ -1,23 +1,20 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import type { StudioView } from '@/lib/studio'
+import { won, type StudioView } from '@/lib/studio'
+import { focusRing } from '@/lib/interaction'
 import { cn } from '@/lib/utils'
 import { container, FloorMarks, planHref, spotMarks, usePlan, useRents, type PlanInput } from '@/services/app/_components'
 import { Picker } from './picker'
 
-/** 표시를 따라 움직인 잔상 둘과 세 번째 자리에서 멈춘 사람. 넓은 화면은 한 칸에 한 사람, 휴대폰은 두 줄 사이 가운데다. */
 const DANCERS = [
-  { image: '/marks/dancer-1.webp', at: 'left-[24%] md:left-[6.25%]', shade: 'opacity-25', order: 0 },
-  { image: '/marks/dancer-2.webp', at: 'left-[37%] md:left-[18.75%]', shade: 'opacity-45', order: 1 },
-  { image: '/marks/dancer-3.webp', at: 'left-[55%] md:left-[31.25%]', shade: '', order: 2 },
+  { image: '/marks/dancer-1.webp', at: 'left-[10%]', shade: 'opacity-25', order: 0 },
+  { image: '/marks/dancer-2.webp', at: 'left-[32%]', shade: 'opacity-45', order: 1 },
+  { image: '/marks/dancer-3.webp', at: 'left-[62%]', shade: '', order: 2 },
 ]
 
-/**
- * 자두색 무용 바닥을 천장에서 내려다본다. 테이프로 붙인 자리 여덟 개가 이번 주부터 여덟 주이고,
- * 바로 아래에서 방, 요일, 시각을 바꾸면 이미 찬 주의 테이프가 떨어진다. 이름은 바닥 끝에 찍혀 있다.
- */
 export function Hero({ studio, rooms }: Pick<StudioView, 'studio' | 'rooms'>) {
   const router = useRouter()
   const { calendar, failed } = useRents()
@@ -26,33 +23,42 @@ export function Hero({ studio, rooms }: Pick<StudioView, 'studio' | 'rooms'>) {
   const marks = plan.spots && plan.base ? spotMarks(plan.spots, plan.base) : null
   const { image, mobileImage } = studio.hero
   return (
-    <>
-      <section className="relative h-[max(27rem,125vw)] overflow-hidden bg-floor text-tape md:h-[max(calc(22rem+18vw),min(calc(100svh-10.5rem),60vw))] min-[88rem]:h-[max(calc(22rem+18vw),min(calc(100svh-7.25rem),60vw))]">
-        <picture>
-          <source media="(min-width: 768px)" srcSet={image.url} width={image.width} height={image.height} />
-          <img src={mobileImage.url} width={mobileImage.width} height={mobileImage.height} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
-        </picture>
-        <p className={cn(container, 'absolute inset-x-0 top-[13%] text-title-lg font-medium tracking-[-0.02em] max-md:hidden lg:text-[1.625rem]')}>{studio.hero.title}</p>
-        <div className={cn(container, 'absolute inset-x-0 top-15 bottom-[calc(14.5vw+0.75rem)] max-md:px-3 md:top-[36%] md:bottom-auto')}>
-          <div className="relative h-full">
-            <FloorMarks marks={marks} onPick={(index) => router.push(planHref(plan, plan.spots?.[index]?.day))} className="relative h-full content-between" labelClassName="md:mt-14" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              {DANCERS.map(({ image: src, at, shade, order }) => (
-                <span key={src} style={{ '--i': order } as React.CSSProperties} className={cn('arrive absolute top-1/2 aspect-square w-[52%] -translate-x-1/2 -translate-y-1/2 md:top-12 md:w-[27%]', at)}>
-                  <img src={src} alt="" width={900} height={900} className={cn('size-full', shade)} />
-                </span>
-              ))}
+    <section className="relative overflow-hidden bg-floor text-tape">
+      <picture>
+        <source media="(min-width: 768px)" srcSet={image.url} width={image.width} height={image.height} />
+        <img src={mobileImage.url} width={mobileImage.width} height={mobileImage.height} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+      </picture>
+      <div className={cn(container, 'relative flex items-center pt-14 pb-4 md:pt-20 md:pb-7')}>
+        <div className="w-[64%]">
+          <h1 className="wide print whitespace-nowrap leading-none" style={{ fontSize: `min(${52 / studio.name.length}vw, ${790 / studio.name.length}px)` }}>
+            {studio.name}<span className="sr-only"> {studio.koreanName}</span>
+          </h1>
+          <p className="mt-2 text-label font-medium md:mt-4 md:text-[1.5rem]">{studio.hero.title}</p>
+        </div>
+        <div aria-hidden="true" className="pointer-events-none relative w-[36%] h-[17vw] max-h-48">
+          {DANCERS.map(({ image: src, at, shade, order }) => (
+            <span key={src} style={{ '--i': order } as React.CSSProperties} className={cn('arrive absolute top-1/2 aspect-square w-[72%] md:w-[64%] -translate-x-1/2 -translate-y-1/2', at)}>
+              <img src={src} alt="" width={900} height={900} className={cn('size-full', shade)} />
+            </span>
+          ))}
+        </div>
+      </div>
+      <Picker rooms={rooms} plan={plan} failed={failed} onChange={(change) => setInput((now) => ({ ...now, ...change }))} />
+      <div className={cn(container, 'relative py-3 md:py-9')}>
+        <FloorMarks marks={marks} onPick={(index) => router.push(planHref(plan, plan.spots?.[index]?.day))} className="gap-y-1 md:gap-y-0" />
+        <div className="mt-3 flex flex-col items-center gap-3 border-t border-tape/30 pt-3 md:mt-7 md:flex-row md:justify-between md:pt-6">
+          {studio.hero.text ? <p className="text-center text-label text-balance md:text-left lg:text-[1.125rem]">{studio.hero.text}</p> : null}
+          <div className="flex w-full shrink-0 items-center justify-between gap-3 md:w-auto md:gap-7">
+            <div aria-live="polite">
+              {marks ? <>
+                <p className="text-caption md:text-label">{plan.picked.length}주 가능{plan.price.percent ? ` · ${plan.price.percent}% 할인` : ''}</p>
+                <p className="text-title-sm font-semibold tabular-nums md:text-[1.375rem]">총 {won(plan.price.total)}</p>
+              </> : null}
             </div>
+            <Link href={planHref(plan)} className={cn('flex h-13 items-center rounded-control bg-tape px-4 text-label font-semibold text-primary transition-colors hover:bg-white md:h-15 md:px-8 md:text-body', focusRing)}>주별 일정 확인하기</Link>
           </div>
         </div>
-        <h1 className="wide absolute inset-x-0 bottom-[1.6vw] print text-center text-[length:var(--name)] leading-[0.78] whitespace-nowrap max-md:bottom-3" style={{ '--name': `${NAME_WIDTH / studio.name.length}vw` } as React.CSSProperties}>
-          {studio.name}<span className="sr-only"> {studio.koreanName}</span>
-        </h1>
-      </section>
-      <Picker studio={studio} rooms={rooms} plan={plan} failed={failed} onChange={(change) => setInput((now) => ({ ...now, ...change }))} />
-    </>
+      </div>
+    </section>
   )
 }
-
-/** 이름이 화면 폭을 꽉 채우는 글자 크기. 글자 수로 나눈다. */
-const NAME_WIDTH = 94

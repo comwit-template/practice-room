@@ -9,7 +9,7 @@ export function Scenes({ scenes }: { scenes: Studio['scenes'] }) {
   if (!scenes.length) return null
   return (
     <section className="pt-24 md:pt-40">
-      <h2 className={cn(container, sectionTitle)}>음악을 다시 처음으로</h2>
+      <h2 className={cn(container, sectionTitle)}>연습별 공간과 준비물</h2>
       <ul tabIndex={0} aria-label="연습하는 모습" className="no-scrollbar mt-7 flex snap-x gap-1 overflow-x-auto outline-none md:mt-12">
         {scenes.map(({ name, text, image }) => (
           <li key={name} className="w-[82vw] shrink-0 snap-start md:w-[46vw] xl:w-[38vw]">

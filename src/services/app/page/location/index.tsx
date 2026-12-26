@@ -31,7 +31,7 @@ export default function Location() {
         <Photo image={location.image} alt={`${koreanName}로 들어오는 문`} eager sizes="(min-width: 1024px) 58vw, 100vw" className="-mx-5 aspect-[3/2] w-[calc(100%+2.5rem)] max-w-none max-lg:order-first sm:mx-0 sm:w-full lg:col-span-7" />
       </div>
       <section className="max-w-2xl pt-20 md:pt-28">
-        <h2 className={sectionTitle}>여는 시간</h2>
+        <h2 className={sectionTitle}>운영 시간</h2>
         <HoursTable hours={hours} className="mt-5" />
       </section>
     </div>
@@ -60,12 +60,12 @@ function CopyButton({ text }: { text: string }) {
       onClick={() =>
         navigator.clipboard.writeText(text).then(
           () => setCopied(true),
-          () => toast.error('복사하지 못했어요. 주소를 길게 눌러 주세요.'),
+          () => toast.error('주소를 복사하지 못했습니다. 주소를 길게 눌러 주세요.'),
         )
       }
     >
       {copied ? <CheckIcon /> : <CopyIcon />}
-      {copied ? '복사했어요' : '주소 복사'}
+      {copied ? '복사 완료' : '주소 복사'}
     </Button>
   )
 }

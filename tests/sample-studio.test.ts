@@ -130,7 +130,7 @@ describe('견본 예약', () => {
     expect(new Set(made.map(({ code }) => code)).size).toBe(1)
     expect(made.find(({ day }) => day === taken.day)).toMatchObject({ roomName: swap.room.name, status: 'requested', phone: '010-0000-0000' })
     expect(made.reduce((sum, { total }) => sum + total, 0)).toBe(input(picked).total)
-    await expect(sampleBooking.create(input(picked))).rejects.toThrow('방금 다른 예약')
+    await expect(sampleBooking.create(input(picked))).rejects.toThrow('예약이 마감됐습니다')
     expect(planSeries(info, views, await sampleBooking.calendar(), base).filter(({ state }) => state === 'open')).toEqual([])
     expect(await sampleBooking.find(made[0].code, '010-0000-0000')).toEqual(made)
 
@@ -147,7 +147,7 @@ describe('견본 예약', () => {
     const good = input(bookable(spots))
     await expect(sampleBooking.create({ ...good, minutes: 60 })).rejects.toThrow('부터 빌릴 수')
     await expect(sampleBooking.create({ ...good, people: rooms[0].maxPeople + 1 })).rejects.toThrow('명까지')
-    await expect(sampleBooking.create({ ...good, total: 1 })).rejects.toThrow('요금이 바뀌었어요')
+    await expect(sampleBooking.create({ ...good, total: 1 })).rejects.toThrow('요금이 변경됐습니다')
     await expect(sampleBooking.create({ ...good, agreed: false as true })).rejects.toThrow('개인정보')
     await expect(sampleBooking.create({ ...good, weeks: [{ ...good.weeks[0], day: addDays(good.weeks[0].day, 210) }] })).rejects.toThrow('아직 예약을')
   })

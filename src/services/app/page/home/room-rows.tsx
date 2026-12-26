@@ -11,7 +11,7 @@ import { container, Photo, sectionTitle } from '@/services/app/_components'
 export function RoomRows({ rooms, className }: { rooms: Room[]; className?: string }) {
   return (
     <section className={cn('pt-20 md:pt-32', className)}>
-      <h2 className={cn(container, sectionTitle)}>쓰임이 다른 방 {['', '하나', '둘', '셋', '넷', '다섯', '여섯'][rooms.length] ?? `${rooms.length}개`}</h2>
+      <h2 className={cn(container, sectionTitle)}>연습 목적별 추천 공간</h2>
       <RoomGrid rooms={rooms} />
     </section>
   )
@@ -32,7 +32,7 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
               <p className="text-title-sm font-medium text-pretty">{room.line}</p>
               <p className="text-right text-title-sm font-medium tabular-nums">{won(room.price)}</p>
               <p className="text-label text-muted-foreground">{room.floor} · {room.maxPeople}명까지</p>
-              <p className="text-right text-label text-muted-foreground">한 시간, {lengthLabel(room.minMinutes)}부터</p>
+              <p className="text-right text-label text-muted-foreground">평일 시간당 · 최소 {lengthLabel(room.minMinutes)}</p>
             </div>
           </Link>
         </li>

@@ -6,5 +6,5 @@ import { useBooking } from '@/services/app/state/booking'
 export function useRents() {
   const booking = useBooking((state) => ({ calendar: state.calendar.load() }))
   const { data, isError, error } = booking.calendar
-  return { calendar: data, failed: isError ? (error ?? '예약 시간을 불러오지 못했어요.') : null }
+  return { calendar: data, failed: isError ? (error ?? '예약 일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.') : null }
 }
